@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cetak Kartu QR Siswa</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+      body{font-family:Arial,sans-serif;margin:16px;background:#f6f8fb;color:#1f2937}
+      .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+      .btn{background:#174a7e;color:#fff;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:700}
+      .btn.secondary{background:#64748b}
+      .note{font-size:12px;color:#475569}
+      .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+      .card{background:#fff;border:1px solid #dbe4f0;border-radius:14px;padding:14px;box-shadow:0 2px 6px rgba(0,0,0,.05);page-break-inside:avoid}
+      .card-header{background:#174a7e;color:#fff;border-radius:10px;padding:10px 12px;margin-bottom:12px}
+      .title{font-size:18px;font-weight:800}.sub{font-size:12px;opacity:.95;margin-top:4px}
+      .qr-wrap{text-align:center;margin:10px 0 14px}.qr-box{display:inline-block;padding:8px;background:#fff;border:1px solid #e5e7eb;min-width:220px;min-height:220px}
+      .meta{margin:6px 0;font-size:14px;line-height:1.4}.small{font-size:11px;word-break:break-word;color:#334155}
+      @media print{body{background:#fff;margin:0}.toolbar{display:none}.card{box-shadow:none;border:1px solid #bbb}}
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <button class="btn" onclick="window.print()">Cetak / Simpan PDF</button>
+      <button class="btn secondary" onclick="google.script.host.close()">Tutup</button>
+      <div class="note">Kartu ini bisa dicetak, disimpan PDF, atau difoto untuk cadangan scan QR.</div>
+    </div>
+
+    <div class="grid" id="cardsGrid"></div>
+
+    <script>
+      const students = <?= studentsJson ?>;
+      const schoolName = <?= JSON.stringify(schoolName) ?>;
+      const academicYear = <?= JSON.stringify(academicYear) ?>;
+
+      const grid = document.getElementById('cardsGrid');
+      grid.innerHTML = students.map((s, idx) => `
+        <div class="card">
+          <div class="card-header">
+            <div class="title">KARTU QR SISWA</div>
+            <div class="sub">${escapeHtml(schoolName)}${academicYear ? ' • ' + escapeHtml(academicYear) : ''}</div>
+          </div>
+          <div class="qr-wrap"><div class="qr-box" id="qr-${idx}"></div></div>
+          <div class="meta"><b>NIS:</b> ${escapeHtml(s.nis)}</div>
+          <div class="meta"><b>Nama:</b> ${escapeHtml(s.name)}</div>
+          <div class="meta"><b>Paket/Kelas:</b> ${escapeHtml(s.className || '-')}</div>
+          <div class="meta small"><b>Isi QR:</b> ${escapeHtml(s.qrText)}</div>
+        </div>
+      `).join('');
+
+      students.forEach((s, idx) => {
+        new QRCode(document.getElementById('qr-' + idx), {
+          text: s.qrText,
+          width: 220,
+          height: 220
+        });
+      });
+
+      function escapeHtml(text) {
+        return String(text ?? '')
+          .replace(/&/g,'&amp;')
+          .replace(/</g,'&lt;')
+          .replace(/>/g,'&gt;')
+          .replace(/"/g,'&quot;')
+          .replace(/'/g,'&#039;');
+      }
+    </script>
+  </body>
+</html>

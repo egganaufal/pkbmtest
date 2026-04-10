@@ -1,0 +1,1428 @@
+<!doctype html>
+<html>
+    <head>
+        <base target="_top" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Absen QR PKBM</title>
+        <script src="https://unpkg.com/jsqr/dist/jsQR.js"></script>
+        <style>
+            :root {
+                --bg: #f3f6fb;
+                --card: #ffffff;
+                --line: #d8e1ee;
+                --text: #18324b;
+                --muted: #64748b;
+                --primary: #174a7e;
+                --primary-2: #1d5f9f;
+                --success: #1f8f52;
+                --danger: #c94b4b;
+                --warning: #b7791f;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                font-family: Arial, Helvetica, sans-serif;
+                background: var(--bg);
+                color: var(--text);
+            }
+            .container {
+                max-width: 920px;
+                margin: 18px auto 36px;
+                padding: 0 14px;
+            }
+            .hero {
+                background: linear-gradient(
+                    135deg,
+                    var(--primary),
+                    var(--primary-2)
+                );
+                color: #fff;
+                border-radius: 22px;
+                padding: 22px;
+                box-shadow: 0 8px 20px rgba(23, 74, 126, 0.14);
+                margin-bottom: 18px;
+            }
+            .hero h1 {
+                margin: 0 0 8px;
+                font-size: 24px;
+            }
+            .hero .sub {
+                font-size: 14px;
+                opacity: 0.96;
+            }
+            .card {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 20px;
+                padding: 18px;
+                margin-bottom: 18px;
+                box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            }
+            .grid-2 {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 14px;
+            }
+            .grid-1 {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+            label {
+                display: block;
+                margin-bottom: 7px;
+                font-size: 12px;
+                font-weight: 700;
+                color: #16304a;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+            }
+            input[type="text"],
+            select,
+            textarea,
+            input[type="file"] {
+                width: 100%;
+                border: 1px solid #cfd9e6;
+                border-radius: 14px;
+                padding: 14px;
+                font-size: 16px;
+                color: #1f2f46;
+                background: #fff;
+                outline: none;
+            }
+            textarea {
+                min-height: 84px;
+                resize: vertical;
+            }
+            .hint {
+                margin-top: 10px;
+                background: #f7fafc;
+                border: 1px solid var(--line);
+                border-radius: 14px;
+                padding: 12px 14px;
+                font-size: 12px;
+                color: var(--muted);
+            }
+            .actions {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+                margin-top: 12px;
+            }
+            .actions-1 {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 12px;
+                margin-top: 12px;
+            }
+            button {
+                border: none;
+                border-radius: 14px;
+                padding: 14px 16px;
+                font-size: 15px;
+                font-weight: 700;
+                cursor: pointer;
+            }
+            .btn-primary {
+                background: var(--primary);
+                color: #fff;
+            }
+            .btn-secondary {
+                background: #dfe8f3;
+                color: #24415f;
+            }
+            .btn-success {
+                background: var(--success);
+                color: #fff;
+            }
+            .btn-danger {
+                background: var(--danger);
+                color: #fff;
+            }
+            button:disabled {
+                opacity: 0.55;
+                cursor: not-allowed;
+            }
+            .status-box {
+                margin-top: 12px;
+                border-radius: 14px;
+                padding: 12px 14px;
+                font-size: 14px;
+                line-height: 1.45;
+                display: none;
+            }
+            .status-info {
+                background: #eef5ff;
+                color: #23476a;
+                border: 1px solid #cfe0f7;
+            }
+            .status-success {
+                background: #edf9f1;
+                color: #166534;
+                border: 1px solid #b9e7c8;
+            }
+            .status-error {
+                background: #fff1f1;
+                color: #9f2d2d;
+                border: 1px solid #f0c7c7;
+            }
+            .status-warning {
+                background: #fff8eb;
+                color: #8a5a15;
+                border: 1px solid #f1dfb5;
+            }
+            .preview-wrap {
+                border: 1px dashed #c6d4e5;
+                border-radius: 16px;
+                min-height: 220px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: #fbfdff;
+                overflow: hidden;
+            }
+            .preview-wrap img {
+                max-width: 100%;
+                max-height: 360px;
+                display: block;
+            }
+            .preview-placeholder {
+                font-size: 14px;
+                color: #7b8ba0;
+                text-align: center;
+                padding: 18px;
+            }
+            .result-box {
+                margin-top: 12px;
+                padding: 12px 14px;
+                border-radius: 14px;
+                background: #f8fbff;
+                border: 1px solid #d7e4f2;
+                display: none;
+            }
+            .result-label {
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                font-weight: 700;
+                color: #4e6781;
+                margin-bottom: 6px;
+            }
+            .result-value {
+                font-size: 14px;
+                word-break: break-word;
+                color: #16324c;
+            }
+            .section-title {
+                margin: 0 0 12px;
+                font-size: 13px;
+                font-weight: 800;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                color: #173655;
+            }
+            .history-item {
+                padding: 10px 0;
+                border-bottom: 1px solid #e8eef5;
+            }
+            .small-muted {
+                font-size: 12px;
+                color: #6b7d92;
+            }
+
+            /* ===== LIVE CAMERA STYLES ===== */
+            .camera-wrap {
+                position: relative;
+                border-radius: 16px;
+                overflow: hidden;
+                background: #0f1923;
+                min-height: 280px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            #cameraVideo {
+                width: 100%;
+                max-height: 380px;
+                display: block;
+                object-fit: cover;
+                border-radius: 16px;
+            }
+            .camera-overlay {
+                position: absolute;
+                inset: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                pointer-events: none;
+            }
+            .scan-frame {
+                width: 200px;
+                height: 200px;
+                border: 3px solid rgba(255, 255, 255, 0.85);
+                border-radius: 16px;
+                box-shadow: 0 0 0 3000px rgba(0, 0, 0, 0.35);
+                position: relative;
+            }
+            .scan-line {
+                position: absolute;
+                left: 6px;
+                right: 6px;
+                top: 0;
+                height: 3px;
+                background: linear-gradient(
+                    90deg,
+                    transparent,
+                    #4ade80,
+                    transparent
+                );
+                animation: scanMove 1.8s ease-in-out infinite;
+            }
+            @keyframes scanMove {
+                0% {
+                    top: 0;
+                }
+                50% {
+                    top: calc(100% - 3px);
+                }
+                100% {
+                    top: 0;
+                }
+            }
+            .scan-corners::before,
+            .scan-corners::after {
+                content: "";
+                position: absolute;
+                width: 22px;
+                height: 22px;
+                border-color: #4ade80;
+                border-style: solid;
+            }
+            .scan-corners::before {
+                top: -3px;
+                left: -3px;
+                border-width: 4px 0 0 4px;
+                border-radius: 4px 0 0 4px;
+            }
+            .scan-corners::after {
+                top: -3px;
+                right: -3px;
+                border-width: 4px 4px 0 0;
+                border-radius: 0 4px 0 0;
+            }
+            .scan-corners-b {
+                position: absolute;
+                bottom: -3px;
+                left: -3px;
+                right: -3px;
+                display: flex;
+                justify-content: space-between;
+            }
+            .scan-corners-b::before,
+            .scan-corners-b::after {
+                content: "";
+                width: 22px;
+                height: 22px;
+                border-color: #4ade80;
+                border-style: solid;
+            }
+            .scan-corners-b::before {
+                border-width: 0 0 4px 4px;
+                border-radius: 0 0 0 4px;
+            }
+            .scan-corners-b::after {
+                border-width: 0 4px 4px 0;
+                border-radius: 0 0 4px 0;
+            }
+            .camera-placeholder {
+                color: #94a3b8;
+                text-align: center;
+                padding: 24px;
+            }
+            .camera-placeholder svg {
+                display: block;
+                margin: 0 auto 10px;
+            }
+            #cameraCanvas {
+                display: none;
+            }
+            .camera-actions {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+                margin-top: 12px;
+            }
+            .detected-badge {
+                position: absolute;
+                top: 12px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: #16a34a;
+                color: #fff;
+                font-size: 13px;
+                font-weight: 700;
+                padding: 6px 16px;
+                border-radius: 999px;
+                white-space: nowrap;
+                animation: popIn 0.2s ease;
+                display: none;
+            }
+            @keyframes popIn {
+                from {
+                    transform: translateX(-50%) scale(0.8);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(-50%) scale(1);
+                    opacity: 1;
+                }
+            }
+            .camera-result-box {
+                margin-top: 12px;
+                padding: 12px 14px;
+                border-radius: 14px;
+                background: #f0fff4;
+                border: 1px solid #86efac;
+                display: none;
+            }
+            .camera-result-label {
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                font-weight: 700;
+                color: #166534;
+                margin-bottom: 6px;
+            }
+            .camera-result-value {
+                font-size: 14px;
+                word-break: break-word;
+                color: #14532d;
+                font-weight: 600;
+            }
+
+            @media (max-width: 760px) {
+                .grid-2,
+                .actions,
+                .camera-actions {
+                    grid-template-columns: 1fr;
+                }
+                .hero h1 {
+                    font-size: 20px;
+                }
+                .container {
+                    padding: 0 10px;
+                }
+                .card {
+                    padding: 15px;
+                    border-radius: 18px;
+                }
+                .scan-frame {
+                    width: 160px;
+                    height: 160px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="hero">
+                <h1 id="appTitle">Absen QR Siswa</h1>
+                <div class="sub" id="schoolLine">Memuat data sekolah...</div>
+            </div>
+
+            <!-- Form Utama -->
+            <div class="card">
+                <div class="grid-2">
+                    <div>
+                        <label for="tanggal">Tanggal</label>
+                        <input
+                            type="text"
+                            id="tanggal"
+                            placeholder="dd/mm/yyyy"
+                        />
+                    </div>
+                    <div>
+                        <label for="sesi">Sesi</label>
+                        <select id="sesi"></select>
+                    </div>
+                </div>
+                <div class="grid-2" style="margin-top: 14px">
+                    <div>
+                        <label for="guru">Guru</label>
+                        <select id="guru"></select>
+                    </div>
+                    <div>
+                        <label for="statusManual"
+                            >Status Manual (Opsional)</label
+                        >
+                        <select id="statusManual">
+                            <option value="Otomatis">Otomatis</option>
+                            <option value="Hadir">Hadir</option>
+                            <option value="Izin">Izin</option>
+                            <option value="Sakit">Sakit</option>
+                            <option value="Alpa">Alpa</option>
+                            <option value="Terlambat">Terlambat</option>
+                            <option value="Manual">Manual</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="hint">
+                    Pilih tanggal, sesi, dan guru sebelum melakukan scan.
+                    Tersedia 3 mode scan: <b>Live Kamera</b>,
+                    <b>Upload Foto</b>, dan <b>Input Manual</b>.
+                </div>
+                <div class="status-box status-info" id="topStatus"></div>
+            </div>
+
+            <!-- ===== LIVE CAMERA SECTION ===== -->
+            <div class="card">
+                <h3 class="section-title">Scan QR Live Kamera</h3>
+
+                <div class="camera-wrap" id="cameraWrap">
+                    <div class="camera-placeholder" id="cameraPlaceholder">
+                        <svg
+                            width="48"
+                            height="48"
+                            fill="none"
+                            stroke="#475569"
+                            stroke-width="1.5"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                d="M14.5 4h-5L7 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3l-2.5-2z"
+                            />
+                            <circle cx="12" cy="13" r="3" />
+                        </svg>
+                        Kamera belum diaktifkan.<br />Klik
+                        <b>Mulai Kamera</b> untuk scan QR.
+                    </div>
+                    <video
+                        id="cameraVideo"
+                        autoplay
+                        muted
+                        playsinline
+                        style="display: none"
+                    ></video>
+                    <div
+                        class="camera-overlay"
+                        id="cameraOverlay"
+                        style="display: none"
+                    >
+                        <div class="scan-frame scan-corners">
+                            <div class="scan-line"></div>
+                            <div class="scan-corners-b"></div>
+                        </div>
+                    </div>
+                    <div class="detected-badge" id="detectedBadge">
+                        ✓ QR Terdeteksi!
+                    </div>
+                </div>
+                <canvas id="cameraCanvas"></canvas>
+
+                <div class="camera-result-box" id="cameraResultBox">
+                    <div class="camera-result-label">Hasil QR dari Kamera</div>
+                    <div class="camera-result-value" id="cameraResultText">
+                        -
+                    </div>
+                </div>
+
+                <div class="camera-actions">
+                    <button
+                        class="btn-success"
+                        id="btnStartCamera"
+                        type="button"
+                    >
+                        Mulai Kamera
+                    </button>
+                    <button
+                        class="btn-danger"
+                        id="btnStopCamera"
+                        type="button"
+                        disabled
+                    >
+                        Hentikan
+                    </button>
+                </div>
+                <div class="camera-actions" style="margin-top: 8px">
+                    <button
+                        class="btn-primary"
+                        id="btnSaveCameraResult"
+                        type="button"
+                        disabled
+                    >
+                        Simpan Hasil QR
+                    </button>
+                    <button
+                        class="btn-secondary"
+                        id="btnResetCamera"
+                        type="button"
+                    >
+                        Reset
+                    </button>
+                </div>
+
+                <div class="hint" style="margin-top: 10px">
+                    <b>Tips:</b> Arahkan kamera ke QR code siswa. QR akan
+                    otomatis terbaca saat terdeteksi. Pastikan browser sudah
+                    diberi izin kamera.<br />
+                    *Jika kamera tidak bisa diakses dari dialog Apps Script, buka
+                    URL Web App langsung di browser baru.*
+                </div>
+                <div class="status-box status-info" id="cameraStatus"></div>
+            </div>
+
+            <!-- Upload Foto -->
+            <div class="card">
+                <h3 class="section-title">Upload Foto QR / Ambil Gambar</h3>
+                <div class="grid-1">
+                    <div>
+                        <input
+                            type="file"
+                            id="fileInput"
+                            accept="image/*"
+                            capture="environment"
+                        />
+                    </div>
+                </div>
+                <div class="preview-wrap" style="margin-top: 12px">
+                    <div class="preview-placeholder" id="previewPlaceholder">
+                        Belum ada gambar dipilih.
+                    </div>
+                    <img
+                        id="previewImage"
+                        style="display: none"
+                        alt="Preview QR"
+                    />
+                </div>
+                <div class="actions">
+                    <button class="btn-primary" id="btnReadPhoto" type="button">
+                        Baca QR dari Foto
+                    </button>
+                    <button
+                        class="btn-secondary"
+                        id="btnSavePhotoResult"
+                        type="button"
+                        disabled
+                    >
+                        Simpan Hasil QR
+                    </button>
+                </div>
+                <div class="result-box" id="photoResultBox">
+                    <div class="result-label">Hasil QR dari Foto</div>
+                    <div class="result-value" id="photoResultText">-</div>
+                </div>
+                <div class="small-muted" style="margin-top: 10px">
+                    Unggah foto kartu QR siswa atau foto hasil cetak QR, lalu
+                    klik <b>Baca QR dari Foto</b>.
+                </div>
+                <div class="status-box status-info" id="photoStatus"></div>
+            </div>
+
+            <!-- Input Manual -->
+            <div class="card">
+                <h3 class="section-title">Input Manual QR / NIS</h3>
+                <div class="grid-1">
+                    <div>
+                        <input
+                            type="text"
+                            id="manualInput"
+                            placeholder="Tempel isi QR atau ketik NIS siswa"
+                        />
+                    </div>
+                    <div>
+                        <label for="keterangan">Keterangan (Opsional)</label>
+                        <textarea
+                            id="keterangan"
+                            placeholder="Misal: datang terlambat karena hujan"
+                        ></textarea>
+                    </div>
+                </div>
+                <div class="actions-1">
+                    <button
+                        class="btn-success"
+                        id="btnSaveManual"
+                        type="button"
+                    >
+                        Simpan Manual
+                    </button>
+                </div>
+                <div class="status-box status-info" id="manualStatusBox"></div>
+            </div>
+
+            <!-- Riwayat -->
+            <div class="card">
+                <h3 class="section-title">Riwayat 8 Scan Terakhir</h3>
+                <div id="historyList">
+                    <div class="small-muted">Belum ada data absen.</div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            let appInfo = {};
+            let lastPhotoQrText = "";
+            let lastCameraQrText = "";
+            let historyItems = [];
+
+            // Camera state
+            let cameraStream = null;
+            let scanLoopId = null;
+            let isCameraScanning = false;
+            let lastScannedCode = "";
+            let scanCooldown = false;
+
+            const el = (id) => document.getElementById(id);
+
+            document.addEventListener("DOMContentLoaded", () => {
+                bindEvents();
+                renderDefaultUi();
+                loadAppInfo();
+                loadTeachers();
+            });
+
+            function bindEvents() {
+                el("fileInput").addEventListener("change", handleFilePreview);
+                el("btnReadPhoto").addEventListener("click", readQrFromPhoto);
+                el("btnSavePhotoResult").addEventListener(
+                    "click",
+                    savePhotoQrResult,
+                );
+                el("btnSaveManual").addEventListener("click", saveManualInput);
+
+                // Camera
+                el("btnStartCamera").addEventListener("click", startCamera);
+                el("btnStopCamera").addEventListener("click", stopCamera);
+                el("btnSaveCameraResult").addEventListener(
+                    "click",
+                    saveCameraQrResult,
+                );
+                el("btnResetCamera").addEventListener(
+                    "click",
+                    resetCameraResult,
+                );
+            }
+
+            function renderDefaultUi() {
+                el("tanggal").value = formatToday();
+                renderSessions(["Pagi", "Siang", "Malam"], "Pagi");
+                renderTeachers([]);
+            }
+
+            function loadAppInfo() {
+                google.script.run
+                    .withSuccessHandler((d) => {
+                        d = d || {};
+                        appInfo = {
+                            appName: d.appName || "Absen QR Siswa",
+                            schoolName: d.schoolName || d.namaLembaga || "PKBM",
+                            academicYear: d.academicYear || d.tahunAjaran || "",
+                            today: d.today || d.tanggalHariIni || formatToday(),
+                            sessions: d.sessions ||
+                                d.sessionOptions ||
+                                d.sesiList || ["Pagi", "Siang", "Malam"],
+                            defaultSession:
+                                d.defaultSession || d.sesiDefault || "Pagi",
+                        };
+                        el("appTitle").textContent = appInfo.appName;
+                        el("schoolLine").textContent =
+                            [appInfo.schoolName, appInfo.academicYear]
+                                .filter(Boolean)
+                                .join(" • ") || "Data sekolah siap";
+                        el("tanggal").value = appInfo.today || formatToday();
+                        renderSessions(
+                            appInfo.sessions,
+                            appInfo.defaultSession,
+                        );
+                        hideStatus("topStatus");
+                    })
+                    .withFailureHandler((err) => {
+                        showStatus(
+                            "topStatus",
+                            "warning",
+                            "Data sekolah gagal dimuat penuh, tetapi halaman tetap bisa dipakai. " +
+                                getErrorMessage(err),
+                        );
+                    })
+                    .getAppData();
+            }
+
+            function loadTeachers() {
+                google.script.run
+                    .withSuccessHandler((list) => {
+                        let teachers = [];
+                        if (Array.isArray(list)) teachers = list;
+                        else if (list && Array.isArray(list.teachers))
+                            teachers = list.teachers;
+                        else if (list && Array.isArray(list.guruList))
+                            teachers = list.guruList;
+                        else if (list && Array.isArray(list.teacherOptions))
+                            teachers = list.teacherOptions;
+                        renderTeachers(teachers);
+                        if (!teachers.length)
+                            showStatus(
+                                "topStatus",
+                                "warning",
+                                "Daftar guru kosong. Cek sheet GURU atau backend pembaca guru.",
+                            );
+                    })
+                    .withFailureHandler((err) => {
+                        renderTeachers([]);
+                        showStatus(
+                            "topStatus",
+                            "error",
+                            "Gagal memuat guru: " + getErrorMessage(err),
+                        );
+                    })
+                    .getTeachers();
+            }
+
+            function renderSessions(sessions, selectedValue) {
+                const sesi = el("sesi");
+                sesi.innerHTML = "";
+                (sessions || []).forEach((item) => {
+                    const opt = document.createElement("option");
+                    opt.value = item;
+                    opt.textContent = item;
+                    if (item === selectedValue) opt.selected = true;
+                    sesi.appendChild(opt);
+                });
+            }
+
+            function renderTeachers(teachers) {
+                const guru = el("guru");
+                guru.innerHTML = "";
+                const first = document.createElement("option");
+                first.value = "";
+                first.textContent = teachers.length
+                    ? "Pilih guru"
+                    : "Tidak ada guru aktif";
+                guru.appendChild(first);
+                (teachers || []).forEach((name) => {
+                    const opt = document.createElement("option");
+                    opt.value = name;
+                    opt.textContent = name;
+                    guru.appendChild(opt);
+                });
+            }
+
+            /* ====================================================
+         LIVE CAMERA
+      ==================================================== */
+
+            async function startCamera() {
+                hideStatus("cameraStatus");
+                resetCameraResult();
+
+                if (
+                    !navigator.mediaDevices ||
+                    !navigator.mediaDevices.getUserMedia
+                ) {
+                    showStatus(
+                        "cameraStatus",
+                        "error",
+                        "Browser ini tidak mendukung akses kamera (getUserMedia). Coba buka URL Web App langsung di Chrome/Safari terbaru.",
+                    );
+                    return;
+                }
+
+                el("btnStartCamera").disabled = true;
+                showStatus("cameraStatus", "info", "Meminta izin kamera...");
+
+                try {
+                    // Coba kamera belakang dulu (ideal untuk scan QR di HP)
+                    let stream;
+                    try {
+                        stream = await navigator.mediaDevices.getUserMedia({
+                            video: {
+                                facingMode: { ideal: "environment" },
+                                width: { ideal: 1280 },
+                                height: { ideal: 720 },
+                            },
+                        });
+                    } catch (_) {
+                        // Fallback ke kamera apapun yang tersedia
+                        stream = await navigator.mediaDevices.getUserMedia({
+                            video: true,
+                        });
+                    }
+
+                    cameraStream = stream;
+                    const video = el("cameraVideo");
+                    video.srcObject = stream;
+
+                    await new Promise((resolve, reject) => {
+                        video.onloadedmetadata = resolve;
+                        video.onerror = reject;
+                    });
+                    await video.play();
+
+                    el("cameraPlaceholder").style.display = "none";
+                    video.style.display = "block";
+                    el("cameraOverlay").style.display = "flex";
+                    el("btnStartCamera").disabled = true;
+                    el("btnStopCamera").disabled = false;
+                    isCameraScanning = true;
+
+                    hideStatus("cameraStatus");
+                    startScanLoop();
+                } catch (err) {
+                    el("btnStartCamera").disabled = false;
+                    let msg = "Gagal mengakses kamera.";
+                    if (
+                        err.name === "NotAllowedError" ||
+                        err.name === "PermissionDeniedError"
+                    ) {
+                        msg =
+                            "Izin kamera ditolak. Klik ikon kunci/kamera di address bar browser, lalu izinkan akses kamera, kemudian muat ulang halaman.";
+                    } else if (err.name === "NotFoundError") {
+                        msg =
+                            "Tidak ada kamera yang ditemukan di perangkat ini.";
+                    } else if (err.name === "NotReadableError") {
+                        msg =
+                            "Kamera sedang dipakai aplikasi lain. Tutup aplikasi lain yang menggunakan kamera, lalu coba lagi.";
+                    } else if (err.name === "OverconstrainedError") {
+                        msg =
+                            "Kamera tidak mendukung resolusi yang diminta. Mencoba ulang...";
+                    } else {
+                        msg =
+                            "Gagal mengakses kamera: " +
+                            getErrorMessage(err) +
+                            ". Pastikan halaman diakses via HTTPS.";
+                    }
+                    showStatus("cameraStatus", "error", msg);
+                }
+            }
+
+            function startScanLoop() {
+                const video = el("cameraVideo");
+                const canvas = el("cameraCanvas");
+                const ctx = canvas.getContext("2d", {
+                    willReadFrequently: true,
+                });
+
+                function tick() {
+                    if (!isCameraScanning) return;
+
+                    if (
+                        video.readyState === video.HAVE_ENOUGH_DATA &&
+                        video.videoWidth > 0
+                    ) {
+                        canvas.width = video.videoWidth;
+                        canvas.height = video.videoHeight;
+                        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                        // Crop area tengah (area scan frame) untuk lebih akurat
+                        const size =
+                            Math.min(canvas.width, canvas.height) * 0.6;
+                        const startX = (canvas.width - size) / 2;
+                        const startY = (canvas.height - size) / 2;
+
+                        // Coba full frame dulu, lalu crop tengah
+                        let code = null;
+
+                        if (window.jsQR) {
+                            // Full frame
+                            const fullData = ctx.getImageData(
+                                0,
+                                0,
+                                canvas.width,
+                                canvas.height,
+                            );
+                            code = window.jsQR(
+                                fullData.data,
+                                canvas.width,
+                                canvas.height,
+                                { inversionAttempts: "attemptBoth" },
+                            );
+
+                            // Jika tidak ketemu, coba area tengah saja
+                            if (!code) {
+                                const cropData = ctx.getImageData(
+                                    startX,
+                                    startY,
+                                    size,
+                                    size,
+                                );
+                                code = window.jsQR(cropData.data, size, size, {
+                                    inversionAttempts: "attemptBoth",
+                                });
+                            }
+                        }
+
+                        if (
+                            code &&
+                            code.data &&
+                            code.data !== lastScannedCode &&
+                            !scanCooldown
+                        ) {
+                            onQrDetected(code.data);
+                        }
+                    }
+
+                    scanLoopId = requestAnimationFrame(tick);
+                }
+
+                scanLoopId = requestAnimationFrame(tick);
+            }
+
+            function onQrDetected(qrData) {
+                lastScannedCode = qrData;
+                lastCameraQrText = qrData;
+                scanCooldown = true;
+
+                // Tampilkan badge
+                const badge = el("detectedBadge");
+                badge.style.display = "block";
+
+                // Tampilkan hasil
+                el("cameraResultText").textContent = qrData;
+                el("cameraResultBox").style.display = "block";
+                el("btnSaveCameraResult").disabled = false;
+
+                showStatus(
+                    "cameraStatus",
+                    "success",
+                    'QR berhasil terdeteksi! Klik "Simpan Hasil QR" untuk mencatat absensi.',
+                );
+
+                // Cooldown 2.5 detik agar tidak double-scan
+                setTimeout(() => {
+                    scanCooldown = false;
+                    badge.style.display = "none";
+                }, 2500);
+            }
+
+            function stopCamera() {
+                isCameraScanning = false;
+                if (scanLoopId) {
+                    cancelAnimationFrame(scanLoopId);
+                    scanLoopId = null;
+                }
+                if (cameraStream) {
+                    cameraStream.getTracks().forEach((t) => t.stop());
+                    cameraStream = null;
+                }
+                const video = el("cameraVideo");
+                video.srcObject = null;
+                video.style.display = "none";
+                el("cameraOverlay").style.display = "none";
+                el("cameraPlaceholder").style.display = "block";
+                el("detectedBadge").style.display = "none";
+                el("btnStartCamera").disabled = false;
+                el("btnStopCamera").disabled = true;
+                lastScannedCode = "";
+                scanCooldown = false;
+                showStatus("cameraStatus", "info", "Kamera dihentikan.");
+            }
+
+            function resetCameraResult() {
+                lastCameraQrText = "";
+                lastScannedCode = "";
+                scanCooldown = false;
+                el("cameraResultText").textContent = "-";
+                el("cameraResultBox").style.display = "none";
+                el("btnSaveCameraResult").disabled = true;
+                el("detectedBadge").style.display = "none";
+                hideStatus("cameraStatus");
+            }
+
+            function saveCameraQrResult() {
+                if (!lastCameraQrText) {
+                    showStatus(
+                        "cameraStatus",
+                        "warning",
+                        "Belum ada hasil QR dari kamera untuk disimpan.",
+                    );
+                    return;
+                }
+                const payload = buildCommonPayload();
+                payload.input = lastCameraQrText;
+                payload.code = lastCameraQrText;
+                payload.qr = lastCameraQrText;
+                payload.source = "camera";
+                saveAttendance(payload, "cameraStatus");
+            }
+
+            /* ====================================================
+         PHOTO UPLOAD
+      ==================================================== */
+
+            function handleFilePreview(event) {
+                const file = event.target.files && event.target.files[0];
+                resetPhotoResult();
+                if (!file) {
+                    el("previewImage").style.display = "none";
+                    el("previewImage").src = "";
+                    el("previewPlaceholder").style.display = "block";
+                    el("previewPlaceholder").textContent =
+                        "Belum ada gambar dipilih.";
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    el("previewImage").src = e.target.result;
+                    el("previewImage").style.display = "block";
+                    el("previewPlaceholder").style.display = "none";
+                };
+                reader.readAsDataURL(file);
+            }
+
+            async function readQrFromPhoto() {
+                const file = el("fileInput").files && el("fileInput").files[0];
+                if (!file) {
+                    showStatus(
+                        "photoStatus",
+                        "warning",
+                        "Pilih dulu file gambar QR.",
+                    );
+                    return;
+                }
+                showStatus("photoStatus", "info", "Membaca QR dari foto...");
+                el("btnReadPhoto").disabled = true;
+                el("btnSavePhotoResult").disabled = true;
+                try {
+                    const dataUrl = await readFileAsDataUrl(file);
+                    const img = await loadImage(dataUrl);
+                    const text = await detectQrFromImage(img);
+                    if (text) {
+                        lastPhotoQrText = String(text).trim();
+                        el("photoResultText").textContent = lastPhotoQrText;
+                        el("photoResultBox").style.display = "block";
+                        el("btnSavePhotoResult").disabled = false;
+                        showStatus(
+                            "photoStatus",
+                            "success",
+                            "QR berhasil dibaca dari foto.",
+                        );
+                    } else {
+                        lastPhotoQrText = "";
+                        el("photoResultBox").style.display = "none";
+                        el("btnSavePhotoResult").disabled = true;
+                        showStatus(
+                            "photoStatus",
+                            "error",
+                            "QR tidak terbaca dari gambar ini. Coba foto yang lebih terang, tajam, dan dekat.",
+                        );
+                    }
+                } catch (err) {
+                    showStatus(
+                        "photoStatus",
+                        "error",
+                        "Gagal membaca gambar: " + getErrorMessage(err),
+                    );
+                } finally {
+                    el("btnReadPhoto").disabled = false;
+                }
+            }
+
+            async function detectQrFromImage(img) {
+                if ("BarcodeDetector" in window) {
+                    try {
+                        const detector = new BarcodeDetector({
+                            formats: ["qr_code"],
+                        });
+                        const results = await detector.detect(img);
+                        if (results && results.length && results[0].rawValue)
+                            return results[0].rawValue;
+                    } catch (_) {}
+                }
+                const canvas = document.createElement("canvas");
+                const ctx = canvas.getContext("2d", {
+                    willReadFrequently: true,
+                });
+                canvas.width = img.naturalWidth || img.width;
+                canvas.height = img.naturalHeight || img.height;
+                ctx.drawImage(img, 0, 0);
+                const scales = [1, 0.8, 1.2, 1.5, 2];
+                for (const scale of scales) {
+                    const w = Math.max(1, Math.floor(canvas.width * scale));
+                    const h = Math.max(1, Math.floor(canvas.height * scale));
+                    const temp = document.createElement("canvas");
+                    const tctx = temp.getContext("2d", {
+                        willReadFrequently: true,
+                    });
+                    temp.width = w;
+                    temp.height = h;
+                    tctx.drawImage(canvas, 0, 0, w, h);
+                    const imageData = tctx.getImageData(0, 0, w, h);
+                    if (window.jsQR) {
+                        const code = window.jsQR(imageData.data, w, h, {
+                            inversionAttempts: "attemptBoth",
+                        });
+                        if (code && code.data) return code.data;
+                    }
+                }
+                return "";
+            }
+
+            function savePhotoQrResult() {
+                if (!lastPhotoQrText) {
+                    showStatus(
+                        "photoStatus",
+                        "warning",
+                        "Belum ada hasil QR dari foto untuk disimpan.",
+                    );
+                    return;
+                }
+                const payload = buildCommonPayload();
+                payload.input = lastPhotoQrText;
+                payload.code = lastPhotoQrText;
+                payload.qr = lastPhotoQrText;
+                payload.source = "photo";
+                saveAttendance(payload, "photoStatus");
+            }
+
+            /* ====================================================
+         MANUAL INPUT
+      ==================================================== */
+
+            function saveManualInput() {
+                const manualValue = (el("manualInput").value || "").trim();
+                if (!manualValue) {
+                    showStatus(
+                        "manualStatusBox",
+                        "warning",
+                        "Isi dulu QR atau NIS siswa.",
+                    );
+                    return;
+                }
+                const payload = buildCommonPayload();
+                payload.input = manualValue;
+                payload.code = manualValue;
+                payload.qr = manualValue;
+                payload.nis = manualValue;
+                payload.source = "manual";
+                saveAttendance(payload, "manualStatusBox");
+            }
+
+            /* ====================================================
+         COMMON
+      ==================================================== */
+
+            function buildCommonPayload() {
+                return {
+                    tanggal: (el("tanggal").value || "").trim(),
+                    date: (el("tanggal").value || "").trim(),
+                    sesi: el("sesi").value || "",
+                    session: el("sesi").value || "",
+                    guru: el("guru").value || "",
+                    teacher: el("guru").value || "",
+                    statusManual: el("statusManual").value || "Otomatis",
+                    status: el("statusManual").value || "Otomatis",
+                    keterangan: (el("keterangan").value || "").trim(),
+                    note: (el("keterangan").value || "").trim(),
+                };
+            }
+
+            function saveAttendance(payload, statusElementId) {
+                if (!payload.guru) {
+                    showStatus(
+                        statusElementId,
+                        "warning",
+                        "Pilih guru terlebih dahulu.",
+                    );
+                    return;
+                }
+                if (!payload.tanggal) {
+                    showStatus(
+                        statusElementId,
+                        "warning",
+                        "Tanggal wajib diisi.",
+                    );
+                    return;
+                }
+                if (!payload.sesi) {
+                    showStatus(
+                        statusElementId,
+                        "warning",
+                        "Sesi wajib dipilih.",
+                    );
+                    return;
+                }
+
+                setButtonsDisabled(true);
+                showStatus(statusElementId, "info", "Menyimpan absensi...");
+
+                google.script.run
+                    .withSuccessHandler((result) => {
+                        setButtonsDisabled(false);
+                        if (result && result.saved) {
+                            showStatus(
+                                statusElementId,
+                                "success",
+                                result.message || "Absensi berhasil disimpan.",
+                            );
+                            pushHistory({
+                                name: result.student?.name || "-",
+                                nis: result.student?.nis || "-",
+                                className: result.student?.className || "-",
+                                teacher:
+                                    result.attendance?.guru || payload.guru,
+                                session:
+                                    result.attendance?.sesi || payload.sesi,
+                                date:
+                                    result.attendance?.tanggal ||
+                                    payload.tanggal,
+                                source:
+                                    result.attendance?.sumber ||
+                                    payload.source ||
+                                    "manual",
+                                status:
+                                    result.attendance?.status ||
+                                    payload.status ||
+                                    "Otomatis",
+                            });
+                            if (payload.source === "manual")
+                                el("manualInput").value = "";
+                            if (payload.source === "photo") resetPhotoResult();
+                            if (payload.source === "camera") {
+                                // Reset camera state agar bisa scan siswa berikutnya
+                                resetCameraResult();
+                            }
+                        } else if (result && result.duplicate) {
+                            showStatus(
+                                statusElementId,
+                                "warning",
+                                result.message ||
+                                    "Data sudah tercatat sebelumnya.",
+                            );
+                        } else {
+                            showStatus(
+                                statusElementId,
+                                "error",
+                                (result && result.message) ||
+                                    "Gagal menyimpan absensi.",
+                            );
+                        }
+                    })
+                    .withFailureHandler((err) => {
+                        setButtonsDisabled(false);
+                        showStatus(
+                            statusElementId,
+                            "error",
+                            "Gagal menyimpan absensi: " + getErrorMessage(err),
+                        );
+                    })
+                    .saveAttendanceApi(payload);
+            }
+
+            function pushHistory(item) {
+                historyItems.unshift(item);
+                historyItems = historyItems.slice(0, 8);
+                renderHistory();
+            }
+
+            function renderHistory() {
+                const wrap = el("historyList");
+                if (!historyItems.length) {
+                    wrap.innerHTML =
+                        '<div class="small-muted">Belum ada data absen.</div>';
+                    return;
+                }
+                wrap.innerHTML = historyItems
+                    .map(
+                        (item) => `
+          <div class="history-item">
+            <div><b>${escapeHtml(item.name)}</b> (${escapeHtml(item.nis)})</div>
+            <div class="small-muted">${escapeHtml(item.className)} • ${escapeHtml(item.date)} • ${escapeHtml(item.session)} • ${escapeHtml(item.teacher)}</div>
+            <div class="small-muted">Sumber: ${escapeHtml(item.source)} • Status: ${escapeHtml(item.status)}</div>
+          </div>
+        `,
+                    )
+                    .join("");
+            }
+
+            function resetPhotoResult() {
+                lastPhotoQrText = "";
+                el("photoResultText").textContent = "-";
+                el("photoResultBox").style.display = "none";
+                el("btnSavePhotoResult").disabled = true;
+                hideStatus("photoStatus");
+            }
+
+            function setButtonsDisabled(disabled) {
+                el("btnReadPhoto").disabled = disabled;
+                el("btnSavePhotoResult").disabled =
+                    disabled || !lastPhotoQrText;
+                el("btnSaveManual").disabled = disabled;
+                el("btnSaveCameraResult").disabled =
+                    disabled || !lastCameraQrText;
+            }
+
+            /* ====================================================
+         UTILS
+      ==================================================== */
+
+            function readFileAsDataUrl(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => resolve(e.target.result);
+                    reader.onerror = () =>
+                        reject(new Error("Gagal membaca file gambar."));
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            function loadImage(src) {
+                return new Promise((resolve, reject) => {
+                    const img = new Image();
+                    img.onload = () => resolve(img);
+                    img.onerror = () =>
+                        reject(
+                            new Error(
+                                "File gambar tidak valid atau gagal dibuka.",
+                            ),
+                        );
+                    img.src = src;
+                });
+            }
+
+            function showStatus(id, type, message) {
+                const box = el(id);
+                box.style.display = "block";
+                box.className = "status-box";
+                if (type === "success") box.classList.add("status-success");
+                else if (type === "error") box.classList.add("status-error");
+                else if (type === "warning")
+                    box.classList.add("status-warning");
+                else box.classList.add("status-info");
+                box.textContent = message || "";
+            }
+
+            function hideStatus(id) {
+                const box = el(id);
+                box.style.display = "none";
+                box.textContent = "";
+            }
+
+            function getErrorMessage(err) {
+                if (!err) return "Unknown error";
+                if (typeof err === "string") return err;
+                if (err.message) return err.message;
+                return String(err);
+            }
+
+            function formatToday() {
+                const d = new Date();
+                return (
+                    String(d.getDate()).padStart(2, "0") +
+                    "/" +
+                    String(d.getMonth() + 1).padStart(2, "0") +
+                    "/" +
+                    d.getFullYear()
+                );
+            }
+
+            function escapeHtml(text) {
+                return String(text ?? "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+        </script>
+    </body>
+</html>
